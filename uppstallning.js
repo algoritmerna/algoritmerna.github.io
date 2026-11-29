@@ -646,7 +646,7 @@
   }
   function valRad() {
     var t = SATT.filter(function (x) { return x[0] === S.typ; })[0];
-    return '<div class="v-bar"><span class="v-chip"><b>' + t[1] + ' ' + t[2] + '</b> · ' + NIVA[S.niva] + (S.typ === 'div' && S.metod !== 'kort' ? (S.metod === 'stol' ? ' · Liggande stolen' : ' · Trappan') : '') + ' · ' + (S.lage === 'steg' ? 'Steg för steg' : 'Själv') + '</span><button class="v-byt" data-g="byt">Byt övning</button></div>';
+    return '<div class="v-bar"><span class="v-chip"><b>' + t[1] + ' ' + t[2] + '</b> · ' + NIVA[S.niva] + (S.typ === 'div' && S.metod !== 'kort' ? (S.metod === 'stol' ? ' · Liggande stolen' : ' · Trappan') : '') + ' · ' + (S.lage === 'steg' ? 'Steg för steg' : 'Själv') + '</span><button class="v-byt" data-g="byt" aria-label="Tillbaka till valen">\u2190 Tillbaka</button></div>';
   }
   function rita_slut(h) {
     var hela = runda.filter(function (x) { return x === 'hel'; }).length;
@@ -657,6 +657,10 @@
     R.innerHTML = h;
   }
 
+  window.addEventListener('popstate', function (e) {
+    if (e.state && e.state.upst) { if (!vald) { try { history.back(); } catch (x) {} } return; }
+    if (vald) { vald = false; rita_start(); }
+  });
   R.addEventListener('click', function (e) {
     var b = e.target.closest('button,[data-r]'); if (!b) return;
     if (b.dataset.typ) { S.typ = b.dataset.typ; spara(); return rita_start(); }
@@ -665,8 +669,8 @@
     if (b.dataset.lage) { S.lage = b.dataset.lage; spara(); return rita_start(); }
     if (b.dataset.d !== undefined) return siffra(+b.dataset.d);
     var g = b.dataset.g;
-    if (g === 'borja') { R.setAttribute('data-op', S.typ); vald = true; nyRunda(); R.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
-    if (g === 'byt') { vald = false; rita_start(); return; }
+    if (g === 'borja') { R.setAttribute('data-op', S.typ); vald = true; try { if (!(history.state && history.state.upst)) history.pushState({ upst: 1 }, ''); } catch (x) {} nyRunda(); R.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+    if (g === 'byt') { try { if (history.state && history.state.upst) { history.back(); return; } } catch (x) {} vald = false; rita_start(); return; }
     if (g === 'sudda') return sudda();
     if (g === 'ratta') return ratta();
     if (g === 'angra') return angra();
